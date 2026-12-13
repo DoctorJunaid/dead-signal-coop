@@ -1,0 +1,595 @@
+@font-face {
+  font-family: 'Swamp Witch';
+  src: url('/assets/fonts/SwampWitch.woff') format('woff');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --soot: #070809;
+  --iron: #121417;
+  --hairline: rgba(207, 200, 186, 0.16);
+  --bone: #cfc8ba;
+  --ash: #837c72;
+  --crimson: #8c1419;
+  --amber: #c98a3b;
+  --green: #56a35e;
+  --display: 'Swamp Witch', 'Cinzel', Georgia, serif;
+  --serif: 'Cinzel', Georgia, serif;
+  --mono: 'IBM Plex Mono', ui-monospace, monospace;
+}
+
+* {
+  box-sizing: border-box;
+  user-select: none;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--soot);
+  color: var(--bone);
+  font-family: var(--serif);
+}
+
+#viewport {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.mono {
+  font-family: var(--mono);
+}
+
+.hidden {
+  display: none !important;
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at center, rgba(7, 8, 9, 0.72), rgba(7, 8, 9, 0.94));
+  padding: 16px;
+}
+
+.boot-card,
+.lobby-panel,
+.death-card,
+.inv-card {
+  width: min(500px, 100%);
+  background: var(--iron);
+  border: 1px solid var(--hairline);
+  padding: 24px;
+}
+
+.kicker {
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  color: var(--amber);
+  margin-bottom: 6px;
+}
+
+.horror-title {
+  margin: 0 0 8px;
+  font-family: var(--display);
+  font-size: clamp(36px, 6vw, 56px);
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  color: var(--bone);
+}
+
+.horror-sub {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 20px;
+  letter-spacing: 0.08em;
+}
+
+.boot-sub,
+.lobby-desc,
+.boot-tip {
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ash);
+  margin: 0 0 16px;
+}
+
+.boot-track {
+  height: 4px;
+  background: rgba(255, 255, 255, 0.08);
+  margin-bottom: 8px;
+}
+
+.boot-bar {
+  height: 100%;
+  width: 0%;
+  background: var(--crimson);
+  transition: width 150ms linear;
+}
+
+.boot-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--bone);
+  margin-bottom: 14px;
+}
+
+.lobby-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.field-label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 10px;
+  color: var(--ash);
+}
+
+.field-inp {
+  background: var(--soot);
+  border: 1px solid var(--hairline);
+  color: var(--bone);
+  padding: 8px 10px;
+  font-size: 13px;
+  user-select: text;
+}
+
+.btn-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.btn-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+button {
+  cursor: pointer;
+  border-radius: 0;
+  font-family: var(--mono);
+  letter-spacing: 0.08em;
+}
+
+.btn-primary {
+  background: var(--crimson);
+  color: #f3ede0;
+  border: 1px solid #b52127;
+  padding: 12px 16px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.btn-secondary {
+  background: #1b1e23;
+  color: var(--bone);
+  border: 1px solid var(--hairline);
+  padding: 10px 14px;
+  font-size: 12px;
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--amber);
+  border: 1px solid rgba(201, 138, 59, 0.38);
+  padding: 8px 12px;
+  font-size: 11px;
+}
+
+.net-status {
+  margin: 12px 0;
+  padding: 7px 10px;
+  background: var(--soot);
+  border-left: 3px solid var(--amber);
+  font-size: 11px;
+  color: var(--bone);
+}
+
+.settings-box {
+  border-top: 1px solid var(--hairline);
+  padding-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 11px;
+}
+
+.set-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.preset-tabs {
+  display: flex;
+  gap: 6px;
+}
+
+.preset-btn {
+  background: var(--soot);
+  color: var(--ash);
+  border: 1px solid var(--hairline);
+  padding: 4px 10px;
+  font-size: 10px;
+}
+
+.preset-btn.active {
+  color: var(--bone);
+  border-color: var(--amber);
+}
+
+.controls-strip {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--hairline);
+  font-size: 10px;
+  color: var(--ash);
+  line-height: 1.5;
+}
+
+/* HUD */
+.hud {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.hurt-vignette {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle, transparent 48%, rgba(140, 20, 25, 0.85) 100%);
+  opacity: 0;
+}
+
+.hud-tl {
+  position: fixed;
+  top: 14px;
+  left: 16px;
+}
+
+.hud-zone {
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  color: var(--ash);
+}
+
+.hud-obj {
+  font-size: 13px;
+  color: var(--bone);
+  margin-top: 2px;
+}
+
+.hud-dist {
+  font-size: 11px;
+  color: var(--amber);
+  margin-top: 2px;
+}
+
+.hud-squad {
+  margin-top: 6px;
+  font-size: 10px;
+  color: var(--bone);
+}
+
+.hud-tr {
+  position: fixed;
+  top: 14px;
+  right: 16px;
+  text-align: right;
+  font-size: 11px;
+}
+
+.room-tag {
+  color: var(--amber);
+}
+
+.fps-tag {
+  color: var(--ash);
+  margin-top: 2px;
+}
+
+.stealth-eye {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 12px;
+  background: rgba(7, 8, 9, 0.72);
+  border: 1px solid var(--hairline);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+}
+
+.stealth-eye.caution {
+  color: var(--amber);
+  border-color: var(--amber);
+}
+
+.stealth-eye.spotted {
+  color: #e84248;
+  border-color: var(--crimson);
+}
+
+.crosshair {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 18px;
+  color: rgba(207, 200, 186, 0.78);
+}
+
+.interact-prompt {
+  position: fixed;
+  left: 50%;
+  bottom: 28%;
+  transform: translateX(-50%);
+  padding: 6px 12px;
+  background: rgba(18, 20, 23, 0.88);
+  border: 1px solid var(--amber);
+  font-size: 12px;
+  color: var(--bone);
+}
+
+.hud-toast {
+  position: fixed;
+  top: 64px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 14px;
+  background: rgba(18, 20, 23, 0.9);
+  border-left: 3px solid var(--crimson);
+  font-size: 11px;
+  color: var(--bone);
+}
+
+.hud-bl {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  width: 240px;
+}
+
+.vital-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+
+.vital-track {
+  height: 6px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.vital-fill {
+  height: 100%;
+  width: 100%;
+  background: var(--crimson);
+}
+
+.sub-items {
+  margin-top: 6px;
+  display: flex;
+  gap: 8px;
+  font-size: 10px;
+  color: var(--ash);
+}
+
+.hud-br {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  text-align: right;
+}
+
+.weapon-name {
+  font-size: 12px;
+  color: var(--ash);
+}
+
+.ammo-line {
+  display: flex;
+  justify-content: flex-end;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.ammo-big {
+  font-size: 28px;
+  color: var(--bone);
+}
+
+.ammo-res {
+  font-size: 13px;
+  color: var(--ash);
+}
+
+.slots {
+  margin-top: 4px;
+  display: flex;
+  gap: 6px;
+  font-size: 10px;
+}
+
+.slot {
+  padding: 2px 5px;
+  border: 1px solid var(--hairline);
+  color: var(--ash);
+}
+
+.slot.on {
+  border-color: var(--amber);
+  color: var(--bone);
+}
+
+.slot.locked {
+  opacity: 0.35;
+}
+
+.inv-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.inv-body {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--bone);
+}
+
+/* Mobile Controls */
+.mobile-controls {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+}
+
+.touch-pad-left {
+  position: fixed;
+  left: 0;
+  top: 20%;
+  width: 42%;
+  bottom: 0;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.touch-pad-right {
+  position: fixed;
+  right: 0;
+  top: 0;
+  width: 58%;
+  bottom: 0;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.joy-ring {
+  position: fixed;
+  left: 16%;
+  bottom: 24%;
+  width: 90px;
+  height: 90px;
+  margin-left: -45px;
+  margin-top: -45px;
+  border: 1px solid rgba(207, 200, 186, 0.25);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.45;
+}
+
+.joy-ring.active {
+  opacity: 0.9;
+}
+
+.joy-knob {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(207, 200, 186, 0.35);
+}
+
+.mob-btn,
+.mob-fire-btn,
+.mob-use-btn,
+.mob-wslot {
+  pointer-events: auto;
+  background: rgba(18, 20, 23, 0.78);
+  border: 1px solid var(--hairline);
+  color: var(--bone);
+  padding: 8px 10px;
+  font-size: 10px;
+  touch-action: none;
+}
+
+.mob-btn.active,
+.mob-wslot.active {
+  border-color: var(--amber);
+  color: var(--amber);
+}
+
+.mob-actions-right {
+  position: fixed;
+  right: 16px;
+  bottom: 84px;
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  gap: 6px;
+}
+
+.mob-fire-btn {
+  grid-column: span 2;
+  padding: 16px 24px;
+  border-color: var(--crimson);
+  background: rgba(140, 20, 25, 0.72);
+  font-size: 13px;
+}
+
+.mob-actions-left {
+  position: fixed;
+  left: 16px;
+  top: 76px;
+  display: flex;
+  gap: 6px;
+}
+
+.mob-top-btn {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+}
+
+.mob-bag-btn {
+  position: fixed;
+  top: 12px;
+  right: 76px;
+}
+
+.mob-use-btn {
+  position: fixed;
+  left: 50%;
+  bottom: 24%;
+  transform: translateX(-50%);
+  border-color: var(--amber);
+}
+
+.mob-weapons {
+  position: fixed;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 6px;
+}
+
+body.touch-mode .hud-bl,
+body.touch-mode .hud-br {
+  bottom: 52px;
+}

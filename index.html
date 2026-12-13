@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#070809" />
+    <title>DEAD SIGNAL: CO-OP</title>
+    <link rel="preload" href="/assets/fonts/SwampWitch.woff" as="font" type="font/woff" crossorigin />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <canvas id="viewport"></canvas>
+
+    <!-- Loading Overlay -->
+    <div id="boot-screen" class="overlay boot-screen">
+      <div class="boot-card">
+        <div class="kicker mono">SECTOR 04 · ST. JUDE COMPOUND</div>
+        <h1 class="horror-title">DEAD SIGNAL</h1>
+        <div class="boot-sub">1–4 PLAYER CO-OP SURVIVAL HORROR</div>
+        <div class="boot-track"><div id="boot-bar" class="boot-bar"></div></div>
+        <div class="boot-meta mono">
+          <span id="boot-status">INITIALIZING PHYSICS & AUDIO</span>
+          <span id="boot-pct">0%</span>
+        </div>
+        <div id="boot-tip" class="boot-tip"></div>
+      </div>
+    </div>
+
+    <!-- Title & Co-op Lobby Overlay -->
+    <div id="lobby-screen" class="overlay hidden">
+      <div class="lobby-panel">
+        <div class="kicker mono">CO-OP WEBRTC · TRUE HIDE-AND-SEEK AI</div>
+        <h1 class="horror-title">DEAD SIGNAL</h1>
+        <p class="lobby-desc">
+          Sneak in the dark, distract infected with thrown bottles, breach St. Jude's four lockdown acts, and survive together.
+        </p>
+
+        <div class="lobby-row">
+          <label class="field-label mono">
+            CALLSIGN
+            <input id="inp-callsign" class="field-inp mono" maxlength="14" value="REYES-04" />
+          </label>
+          <label class="field-label mono">
+            ROOM CODE
+            <input id="inp-room" class="field-inp mono" maxlength="10" placeholder="WRD-XXXX" />
+          </label>
+        </div>
+
+        <div class="btn-stack">
+          <button id="btn-solo" class="btn-primary" type="button">PLAY SOLO</button>
+          <button id="btn-continue" class="btn-secondary hidden" type="button">CONTINUE CHECKPOINT</button>
+          <div class="btn-split">
+            <button id="btn-host" class="btn-secondary" type="button">HOST CO-OP</button>
+            <button id="btn-join" class="btn-secondary" type="button">JOIN ROOM</button>
+          </div>
+          <button id="btn-copy-link" class="btn-ghost hidden mono" type="button">COPY INVITE LINK</button>
+        </div>
+
+        <div id="lobby-net-status" class="net-status mono">OFFLINE · SOLO READY</div>
+
+        <div class="settings-box">
+          <div class="set-row">
+            <span class="mono">GRAPHICS</span>
+            <div class="preset-tabs">
+              <button class="preset-btn active" data-preset="High" type="button">HIGH</button>
+              <button class="preset-btn" data-preset="Fast" type="button">FAST</button>
+            </div>
+          </div>
+          <div class="set-row">
+            <span class="mono">LOOK SENS</span>
+            <input id="inp-sens" type="range" min="0.4" max="2.2" step="0.1" value="1.0" />
+          </div>
+          <div class="set-row">
+            <span class="mono">MOBILE AUTO-FIRE</span>
+            <input id="inp-autofire" type="checkbox" checked />
+          </div>
+          <div class="set-row">
+            <span class="mono">TOUCH CONTROLS</span>
+            <input id="inp-touch" type="checkbox" />
+          </div>
+        </div>
+
+        <div class="controls-strip mono">
+          [WASD] Move · [C] Stealth Crouch · [Q] Throw Bottle · [F] Lamp · [V] Crowbar/Backstab · [H] Medkit · [Z] Co-op Ping · [Tab] Inventory
+        </div>
+      </div>
+    </div>
+
+    <!-- Clean Diegetic HUD -->
+    <div id="hud" class="hud hidden">
+      <div id="hud-hurt" class="hurt-vignette"></div>
+
+      <div class="hud-tl">
+        <div id="hud-zone" class="hud-zone">ARRIVAL ROAD</div>
+        <div id="hud-obj" class="hud-obj">ACT I · BREACH INTAKE GATE [E]</div>
+        <div id="hud-dist" class="hud-dist mono">18M AHEAD</div>
+        <div id="hud-squad" class="hud-squad mono"></div>
+      </div>
+
+      <div class="hud-tr mono">
+        <div id="hud-room-tag" class="room-tag">SOLO</div>
+        <div id="hud-fps" class="fps-tag">60 FPS</div>
+      </div>
+
+      <div id="hud-eye" class="stealth-eye hidden mono">
+        <span id="hud-eye-state">HIDDEN</span>
+      </div>
+
+      <div id="crosshair" class="crosshair">+</div>
+      <div id="hud-prompt" class="interact-prompt hidden mono">[E] INTERACT</div>
+      <div id="hud-toast" class="hud-toast hidden mono"></div>
+
+      <div class="hud-bl">
+        <div class="vital-head mono">
+          <span>VITALS</span>
+          <span id="hud-hp-num">100</span>
+        </div>
+        <div class="vital-track"><div id="hud-hp-bar" class="vital-fill"></div></div>
+        <div class="sub-items mono">
+          <span id="hud-meds">[H] MEDKIT x2</span>
+          <span id="hud-bottles">[Q] BOTTLE x3</span>
+          <span id="hud-lamp">[F] LAMP ON</span>
+        </div>
+      </div>
+
+      <div class="hud-br">
+        <div id="hud-weapon" class="weapon-name">MAKAROV 9x18 PM</div>
+        <div class="ammo-line mono">
+          <span id="hud-ammo-mag" class="ammo-big">8</span>
+          <span id="hud-ammo-res" class="ammo-res">/ 24</span>
+        </div>
+        <div class="slots mono">
+          <span id="slot-0" class="slot on">[1] PM</span>
+          <span id="slot-1" class="slot locked">[2] 12G</span>
+          <span id="slot-2" class="slot locked">[3] M4</span>
+          <span id="slot-3" class="slot">[4] BAR</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab Survival Inventory -->
+    <div id="inv-modal" class="overlay hidden">
+      <div class="inv-card">
+        <div class="inv-head">
+          <h2 class="horror-sub">SURVIVAL PACK</h2>
+          <button id="inv-close" class="btn-ghost mono" type="button">[TAB] CLOSE</button>
+        </div>
+        <div id="inv-body" class="inv-body mono"></div>
+      </div>
+    </div>
+
+    <!-- Death / Checkpoint Screen -->
+    <div id="death-screen" class="overlay hidden">
+      <div class="death-card">
+        <div class="kicker mono">SIGNAL SEVERED</div>
+        <h2 class="horror-title">YOU FELL</h2>
+        <p id="death-msg" class="lobby-desc">Respawn cleanly at your last checkpoint with all progress intact.</p>
+        <div class="btn-stack">
+          <button id="btn-retry-cp" class="btn-primary" type="button">RETRY CHECKPOINT</button>
+          <button id="btn-restart-run" class="btn-secondary" type="button">RESTART ACT I</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Extraction Victory Screen -->
+    <div id="win-screen" class="overlay hidden">
+      <div class="death-card">
+        <div class="kicker mono">EXTRACTION COMPLETE</div>
+        <h2 class="horror-title">SURVIVED</h2>
+        <p id="win-stats" class="lobby-desc"></p>
+        <div class="btn-stack">
+          <button id="btn-play-again" class="btn-primary" type="button">PLAY AGAIN</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Dual-Stick + Auto-Fire Touch Overlay -->
+    <div id="mobile-controls" class="mobile-controls hidden">
+      <div id="touch-move-pad" class="touch-pad-left"></div>
+      <div id="touch-joy-ring" class="joy-ring"><div id="touch-joy-knob" class="joy-knob"></div></div>
+      <div id="touch-look-pad" class="touch-pad-right"></div>
+
+      <button id="mob-pause-btn" class="mob-btn mob-top-btn mono" type="button">MENU</button>
+      <button id="mob-bag-btn" class="mob-btn mob-bag-btn mono" type="button">BAG</button>
+      <button id="mob-use-btn" class="mob-use-btn hidden mono" type="button"><span id="mob-use-label">USE</span></button>
+
+      <div class="mob-actions-right">
+        <button id="mob-fire-btn" class="mob-fire-btn mono" type="button">FIRE</button>
+        <button id="mob-ads-btn" class="mob-btn mono" type="button">ADS</button>
+        <button id="mob-crouch-btn" class="mob-btn mono" type="button">HIDE</button>
+        <button id="mob-reload-btn" class="mob-btn mono" type="button">RELOAD</button>
+        <button id="mob-melee-btn" class="mob-btn mono" type="button">CROWBAR</button>
+      </div>
+
+      <div class="mob-actions-left">
+        <button id="mob-med-btn" class="mob-btn mono" type="button">MED <span id="mob-med-cnt">2</span></button>
+        <button id="mob-bot-btn" class="mob-btn mono" type="button">BOT <span id="mob-bot-cnt">3</span></button>
+        <button id="mob-lamp-btn" class="mob-btn mono" type="button">LAMP</button>
+        <button id="mob-ping-btn" class="mob-btn mono" type="button">PING</button>
+      </div>
+
+      <div class="mob-weapons">
+        <button class="mob-wslot mono" data-w="0" type="button">PM</button>
+        <button class="mob-wslot mono" data-w="1" type="button">12G</button>
+        <button class="mob-wslot mono" data-w="2" type="button">M4</button>
+        <button class="mob-wslot mono" data-w="3" type="button">BAR</button>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
